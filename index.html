@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Comercial">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Painel de SDR v124 — CAR SERVICE</title>
-<meta name="painel-versao" content="v155">
+<meta name="painel-versao" content="v156">
 <style>
 /* Poppins nos títulos e números; a fonte do sistema no texto denso.
    A Aeonik saiu por licença — ela é comercial e este painel é servido na
@@ -12581,6 +12581,13 @@ function corBarraOs(o, h) {
         return o.entrada_prevista && dia(o.entrada_prevista) <= h ? COR_BARRA.atrasado : COR_BARRA.aindaVaiEntrar;
     return o.prazo_vencido ? COR_BARRA.atrasado : COR_BARRA.naLoja;
 }
+/* v156: nome do cliente (vem em MAIÚSCULAS do Oficina) em formato de nome próprio */
+function nomeCliente(v) {
+    var t = String(v || "").trim();
+    if (!t) return "\u2014";
+    return t.toLowerCase().replace(/(^|\s)([a-z\u00E0-\u00FF])/g, function (m, a, b) { return a + b.toUpperCase(); })
+        .replace(/\s(Da|De|Do|Das|Dos|E)(?=\s)/g, function (m) { return m.toLowerCase(); });
+}
 var LegendaBarraOs = function () { return (React.createElement("div", { style: { display: "flex", gap: 14, flexWrap: "wrap", fontSize: 11.5, color: T.ink2, marginBottom: 8 } }, [["semSituacao", "falta dizer se o carro está na loja"], ["aindaVaiEntrar", "ainda vai entrar"], ["naLoja", "na loja, em serviço"], ["pronto", "pronto, esperando o cliente"], ["atrasado", "chegou o dia ou já passou"], ["entregue", "entregue"]].map(function (_a) {
     var _b = __read(_a, 2), k = _b[0], l = _b[1];
     return (React.createElement("span", { key: k, style: { display: "inline-flex", alignItems: "center", gap: 6 } },
@@ -15529,6 +15536,7 @@ function MeuPainel(_a) {
                             React.createElement(Th, null, "O.S."),
                             React.createElement(Th, null, "Placa"),
                             React.createElement(Th, null, "Ve\u00EDculo"),
+                            React.createElement(Th, null, "Cliente"),
                             React.createElement(Th, null, "Origem (Oficina)"),
                             React.createElement(Th, { right: true }, "Itens"),
                             React.createElement(Th, { right: true }, "Valor"),
@@ -15540,6 +15548,7 @@ function MeuPainel(_a) {
                             React.createElement(Td, { bold: true, style: { boxShadow: "inset 5px 0 0 ".concat(corBarraOs(o, h)) } }, o.os_numero, o.os_fechada && React.createElement("span", { style: { marginLeft: 8, fontSize: 10.5, fontWeight: 700, letterSpacing: ".05em", padding: "2px 6px", borderRadius: 4, background: T.canvas, color: T.ink2, border: "1px solid " + T.hair, verticalAlign: "middle" } }, "FECHADA")),
                             React.createElement(Td, null, o.placa || "—"),
                             React.createElement(Td, null, o.veiculo || "—"),
+                            React.createElement(Td, null, nomeCliente(o.cliente)),
                             React.createElement(Td, null, o.pesquisa || "—"),
                             React.createElement(Td, { right: true }, nInt(o.itens)),
                             React.createElement(Td, { right: true, bold: true }, nReal(o.total)),
@@ -15561,6 +15570,7 @@ function MeuPainel(_a) {
                             React.createElement(Th, null, "O.S."),
                             React.createElement(Th, null, "Placa"),
                             React.createElement(Th, null, "Ve\u00EDculo"),
+                            React.createElement(Th, null, "Cliente"),
                             React.createElement(Th, null, "Origem (Oficina)"),
                             React.createElement(Th, { right: true }, "Valor"),
                             React.createElement(Th, { right: true }, "Entrada"),
@@ -15572,6 +15582,7 @@ function MeuPainel(_a) {
                             React.createElement(Td, { bold: true }, o.os_numero),
                             React.createElement(Td, null, o.placa || "—"),
                             React.createElement(Td, null, o.veiculo || "—"),
+                            React.createElement(Td, null, nomeCliente(o.cliente)),
                             React.createElement(Td, null, o.pesquisa || "—"),
                             React.createElement(Td, { right: true, bold: true }, nReal(o.total)),
                             React.createElement(Td, { right: true, color: atraso ? T.bad : T.ink, bold: true }, atraso ? "devia ter entrado ".concat(br(dia), " \u00B7 ").concat(atraso, "d") : "hoje"),
@@ -15586,6 +15597,7 @@ function MeuPainel(_a) {
                             React.createElement(Th, null, "O.S."),
                             React.createElement(Th, null, "Placa"),
                             React.createElement(Th, null, "Ve\u00EDculo"),
+                            React.createElement(Th, null, "Cliente"),
                             React.createElement(Th, null, "Origem (Oficina)"),
                             React.createElement(Th, { right: true }, "Valor"),
                             React.createElement(Th, { right: true }, "Retirada"),
@@ -15597,6 +15609,7 @@ function MeuPainel(_a) {
                             React.createElement(Td, { bold: true, style: { boxShadow: "inset 5px 0 0 ".concat(atraso ? T.bad : T.pronto) } }, o.os_numero),
                             React.createElement(Td, null, o.placa || "—"),
                             React.createElement(Td, null, o.veiculo || "—"),
+                            React.createElement(Td, null, nomeCliente(o.cliente)),
                             React.createElement(Td, null, o.pesquisa || "—"),
                             React.createElement(Td, { right: true, bold: true }, nReal(o.total)),
                             React.createElement(Td, { right: true, color: atraso ? T.bad : T.ink, bold: true }, atraso ? "devia ter retirado ".concat(br(dia), " \u00B7 ").concat(atraso, "d") : "hoje"),
@@ -15610,6 +15623,7 @@ function MeuPainel(_a) {
                             React.createElement(Th, null, "O.S."),
                             React.createElement(Th, null, "Placa"),
                             React.createElement(Th, null, "Ve\u00EDculo"),
+                            React.createElement(Th, null, "Cliente"),
                             React.createElement(Th, null, "Origem (Oficina)"),
                             React.createElement(Th, { right: true }, "Valor"),
                             React.createElement(Th, { right: true }, "Prazo"),
@@ -15622,6 +15636,7 @@ function MeuPainel(_a) {
                                 React.createElement(Td, { bold: true }, o.os_numero),
                                 React.createElement(Td, null, o.placa || "—"),
                                 React.createElement(Td, null, o.veiculo || "—"),
+                            React.createElement(Td, null, nomeCliente(o.cliente)),
                                 React.createElement(Td, null, o.pesquisa || "—"),
                                 React.createElement(Td, { right: true, bold: true }, nReal(o.total)),
                                 React.createElement(Td, { right: true, color: atraso ? T.bad : T.ink, bold: true }, atraso ? "atrasado ".concat(dias, " dia").concat(dias === 1 ? "" : "s", " \u00B7 era ").concat(brData(o.prazo_entrega)) : "hoje"),
@@ -17186,7 +17201,7 @@ function AbaBancoOrcamentos(_a) {
 /* v150: janela temporária de 15 dias (até 29/11/2026) em que o Rafael atua como closer.
    Nos logins dele (admin), o painel abre direto no Piloto Closer, já no nome dele. Passada a data, volta tudo ao padrão
    sozinho. Para outras pessoas ou outros logins, nada muda. */
-var RAFAEL_CLOSER_ATE = "2026-11-29";
+var RAFAEL_CLOSER_ATE = "2099-12-31"; /* v156: sem prazo — o painel abre sempre no nome do Rafael */
 var RAFAEL_CLOSER_EMAILS = ["rafaelhideki@thew.com.br", "rafael.twonder@gmail.com"];
 function modoRafaelCloser(sessao) {
     try {
