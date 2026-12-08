@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Comercial">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Painel de SDR v124 — CAR SERVICE</title>
-<meta name="painel-versao" content="v156">
+<meta name="painel-versao" content="v157">
 <style>
 /* Poppins nos títulos e números; a fonte do sistema no texto denso.
    A Aeonik saiu por licença — ela é comercial e este painel é servido na
@@ -7803,7 +7803,7 @@ function agregarOficinaExtra(_a) {
     (vendasResp || []).forEach(function (v) {
         var d = Number(v.desconto) || 0, f = Number(v.faturamento) || 0;
         if (porCodigo[v.erp_codigo])
-            descCloser[v.erp_codigo] = { desconto: d, faturamento: f, os_qtd: Number(v.os_qtd) || 0 };
+            { var dc = descCloser[v.erp_codigo] || (descCloser[v.erp_codigo] = { desconto: 0, faturamento: 0, os_qtd: 0 }); dc.desconto += d; dc.faturamento += f; dc.os_qtd += Number(v.os_qtd) || 0; } /* v157: soma as lojas */
         var l = descLoja[v.loja] || (descLoja[v.loja] = { desconto: 0, faturamento: 0 });
         l.desconto += d;
         l.faturamento += f;
@@ -8343,10 +8343,39 @@ var RVazio = function (_a) {
 };
 var SETORES_ORDEM = ["PPF", "Películas", "Estética", "Funilaria", "Acessórios"];
 var diaSemanaCurto = function (isoS) { return ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][parseISO(isoS).getDay()]; };
+/* v157: a view resumo_closer_fat_v vem por closer E por loja. Quem vendeu em duas lojas
+   (Vinicius no Ipiranga + Tatuapé, desde 05/12) aparecia em duas linhas e a meta dele entrava duas vezes.
+   Aqui as linhas viram UMA por closer: faturamento, custo e O.S. somados; meta e loja vêm do cadastro. */
+function juntarClosers(linhas, mapCloser) {
+    var cad = {};
+    (mapCloser || []).forEach(function (m) { cad[m.erp_codigo] = m; });
+    var por = {}, ordem = [];
+    (linhas || []).forEach(function (c) {
+        var k = c.closer_codigo;
+        if (!por[k]) {
+            por[k] = __assign({}, c, { faturamento: 0, custo: 0, os_qtd: 0, os_com_valor: 0, os_abertas: 0, _maiorLoja: -1 });
+            ordem.push(k);
+        }
+        var g = por[k];
+        g.faturamento = Number(g.faturamento) + (Number(c.faturamento) || 0);
+        g.custo = Number(g.custo) + (Number(c.custo) || 0);
+        g.os_qtd = Number(g.os_qtd) + (Number(c.os_qtd) || 0);
+        g.os_com_valor = Number(g.os_com_valor) + (Number(c.os_com_valor) || 0);
+        g.os_abertas = Number(g.os_abertas) + (Number(c.os_abertas) || 0);
+        g.meta = Math.max(Number(g.meta) || 0, Number(c.meta) || 0);
+        if ((Number(c.faturamento) || 0) > g._maiorLoja) { g._maiorLoja = Number(c.faturamento) || 0; g.loja = c.loja; }
+    });
+    return ordem.map(function (k) {
+        var g = por[k], m = cad[k];
+        if (m) { g.loja = m.unidade || g.loja; g.meta = Number(m.meta_mensal) || g.meta; }
+        delete g._maiorLoja;
+        return g;
+    });
+}
 /* ---------- cartão GERAL: ranking dos 7 + setores ---------- */
 function CartaoGeral(_a) {
     var r = _a.r, du = _a.du, frac = _a.frac, hojeISO = _a.hojeISO;
-    var closers = [].slice.call(r.closers || []).sort(function (a, b) { return Number(b.faturamento) - Number(a.faturamento); });
+    var closers = juntarClosers(r.closers, r.mapCloser).sort(function (a, b) { return Number(b.faturamento) - Number(a.faturamento); });
     var setores = SETORES_ORDEM.map(function (s) { return ({ setor: s, v: somaCampo((r.setores || []).filter(function (x) { return x.setor === s; }), "faturamento") }); });
     var totFat = somaCampo(r.lojas, "faturamento");
     var totC = somaCampo(closers, "faturamento"), metaC = somaCampo(closers, "meta");
@@ -8893,12 +8922,12 @@ function ritmoDoMes(r) {
    do mês por cima. Quem não vendeu nada aparece zerado em vez de sumir. */
 function montarClosers(r) {
     var porCodigo = {};
-    (r.closers || []).forEach(function (c) { porCodigo[c.closer_codigo] = c; });
+    juntarClosers(r.closers, r.mapCloser).forEach(function (c) { porCodigo[c.closer_codigo] = c; });
     var ativos = (r.mapCloser || []).filter(function (m) { return m.ativo !== false; });
     var base = ativos.length ? ativos.map(function (m) { return porCodigo[m.erp_codigo] || {
         closer_codigo: m.erp_codigo, closer: m.nome_oficial, loja: m.unidade,
         meta: Number(m.meta_mensal) || 0, faturamento: 0, custo: 0, os_qtd: 0, os_abertas: 0,
-    }; }) : (r.closers || []);
+    }; }) : juntarClosers(r.closers, r.mapCloser);
     return base.slice().sort(function (a, b) { return Number(b.faturamento) - Number(a.faturamento); });
 }
 /* mesma régua de cores do resto do painel (verde / âmbar / vermelho) */
